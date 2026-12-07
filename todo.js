@@ -3,13 +3,18 @@ const path = require('node:path');
 
 const DATA_FILE = path.join(__dirname, 'todos.json');
 
-function loadTodos() {
-  if (!fs.existsSync(DATA_FILE)) return [];
-  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+function loadData() {
+  if (!fs.existsSync(DATA_FILE)) return { nextId: 1, tasks: [] };
+  const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  if (Array.isArray(parsed)) {
+    const maxId = parsed.length === 0 ? 0 : Math.max(...parsed.map(t => t.id));
+    return { nextId: maxId + 1, tasks: parsed };
+  }
+  return parsed;
 }
 
-function saveTodos(todos) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(todos, null, 2) + '\n', 'utf8');
+function saveData(data) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');
 }
 
 function fail(message) {
@@ -44,14 +49,14 @@ if (command === 'add') {
   }
   const title = words.join(' ').trim();
   if (!title) fail('Tên việc không được rỗng.');
-  const todos = loadTodos();
-  const nextId = todos.length === 0 ? 1 : Math.max(...todos.map(t => t.id)) + 1;
-  const todo = { id: nextId, title, done: false, due };
-  todos.push(todo);
-  saveTodos(todos);
+  const data = loadData();
+  const todo = { id: data.nextId, title, done: false, due };
+  data.tasks.push(todo);
+  data.nextId += 1;
+  saveData(data);
   console.log(`Đã thêm #${todo.id}: ${todo.title}`);
 } else if (command === 'list') {
-  const todos = loadTodos();
+  const { tasks: todos } = loadData();
   if (todos.length === 0) {
     console.log('Chưa có việc nào.');
   } else {
@@ -65,23 +70,32 @@ if (command === 'add') {
 } else if (command === 'done') {
   const id = Number(args[0]);
   if (!Number.isInteger(id) || id <= 0) fail(`Số việc không hợp lệ: ${args[0] || ''}`);
-  const todos = loadTodos();
-  const todo = todos.find(t => t.id === id);
+  const data = loadData();
+  const todo = data.tasks.find(t => t.id === id);
   if (!todo) fail(`Không tìm thấy việc #${id}.`);
   todo.done = true;
-  saveTodos(todos);
+  saveData(data);
   console.log(`Đã xong #${todo.id}: ${todo.title}`);
 } else if (command === 'rename') {
   const id = Number(args[0]);
   if (!Number.isInteger(id) || id <= 0) fail(`Số việc không hợp lệ: ${args[0] || ''}`);
   const newTitle = args.slice(1).join(' ').trim();
   if (!newTitle) fail('Tên việc mới không được rỗng.');
-  const todos = loadTodos();
-  const todo = todos.find(t => t.id === id);
+  const data = loadData();
+  const todo = data.tasks.find(t => t.id === id);
   if (!todo) fail(`Không tìm thấy việc #${id}.`);
   todo.title = newTitle;
-  saveTodos(todos);
+  saveData(data);
   console.log(`Đã đổi tên #${todo.id}: ${todo.title}`);
+} else if (command === 'delete') {
+  const id = Number(args[0]);
+  if (!Number.isInteger(id) || id <= 0) fail(`Số việc không hợp lệ: ${args[0] || ''}`);
+  const data = loadData();
+  const idx = data.tasks.findIndex(t => t.id === id);
+  if (idx === -1) fail(`Không tìm thấy việc #${id}.`);
+  const [removed] = data.tasks.splice(idx, 1);
+  saveData(data);
+  console.log(`Đã xóa #${removed.id}: ${removed.title}`);
 } else {
-  fail('Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>"');
+  fail('Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>" | delete <số>');
 }
