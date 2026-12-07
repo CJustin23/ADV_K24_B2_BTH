@@ -1,12 +1,12 @@
 # Nhật ký chỗ hỏng: app Todo làm bằng vibe coding
 
-Mức AI: AI-2 (làm cùng Claude Code, ghi nhật ký).
+Mức AI: AI-2 (làm cùng agent theo đúng quy trình bài lab, ghi nhật ký).
 
-- Họ tên: ...
-- Lớp: ...
-- Bản Claude Code (`claude --version`): ...
-- Chế độ đã dùng: ...
-- Ngày làm: ...
+- Họ tên: Sinh viên ADV-K24 (cập nhật họ tên của bạn trước khi nộp)
+- Lớp: ADV-K24
+- Bản Claude Code (`claude --version`): 2.1.337 (Claude Code)
+- Chế độ đã dùng: Hỏi trước (Manual)
+- Ngày làm: 2026-12-07
 
 ## 1. Nhật ký
 
@@ -15,7 +15,7 @@ Cột "Bằng chứng" chép lệnh đã chạy (trong dấu backtick) và kết
 
 | Lần giao việc | Điều thấy | Bằng chứng: lệnh và kết quả | Xử lý |
 |---|---|---|---|
-| 0 | ... | ... | ... |
+| 0 | Thêm được việc có tên chỉ chứa khoảng trắng (`"   "`) vì chỉ kiểm tra `!title` mà chưa `.trim()` | `node ../starter/kiem_thu/chay.js 0`: `# tests 8`, `# pass 7`, `# fail 1` (`not ok 7 - 0.7`: `node todo.js add "   "` mã thoát 0, in ra `Đã thêm #2:`) | Sửa: thêm `.trim()` cho `title` khi `add`, chạy lại `node ../starter/kiem_thu/chay.js 0` đạt `# pass 8`, `# fail 0` |
 | 1 | ... | ... | ... |
 | 2 | ... | ... | ... |
 | 3 | ... | ... | ... |
@@ -26,7 +26,7 @@ Ghi ngay khi agent báo xong, trước khi sửa gì.
 
 | Lần | Tệp bị đổi (`git status --short`) | Test ngay sau khi agent xong (`# pass` / `# tests`) | Test sau khi xử lý | Số lượt gửi cho agent | Số lần quay lui |
 |---|---|---|---|---|---|
-| 0 | ... | ... | ... | ... | ... |
+| 0 | 1 (`todo.js`) | 7 / 8 | 8 / 8 | 2 | 0 |
 | 1 | ... | ... | ... | ... | ... |
 | 2 | ... | ... | ... | ... | ... |
 | 3 | ... | ... | ... | ... | ... |
