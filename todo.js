@@ -48,6 +48,17 @@ if (command === 'add') {
   todo.done = true;
   saveTodos(todos);
   console.log(`Đã xong #${todo.id}: ${todo.title}`);
+} else if (command === 'rename') {
+  const id = Number(args[0]);
+  if (!Number.isInteger(id) || id <= 0) fail(`Số việc không hợp lệ: ${args[0] || ''}`);
+  const newTitle = args.slice(1).join(' ').trim();
+  if (!newTitle) fail('Tên việc mới không được rỗng.');
+  const todos = loadTodos();
+  const todo = todos.find(t => t.id === id);
+  if (!todo) fail(`Không tìm thấy việc #${id}.`);
+  todo.title = newTitle;
+  saveTodos(todos);
+  console.log(`Đã đổi tên #${todo.id}: ${todo.title}`);
 } else {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số>');
+  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"');
 }
