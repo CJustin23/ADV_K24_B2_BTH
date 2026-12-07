@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DATA_FILE = path.join(__dirname, 'todos.json');
-const USAGE = 'Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"';
+const USAGE = 'Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>"';
 
 function fail(message) {
   console.error(message);
@@ -29,17 +29,37 @@ function parseId(raw) {
   return Number(raw);
 }
 
+function isRealDate(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || '');
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
+}
+
 function formatTask(task) {
   const box = task.done ? '[x]' : '[ ]';
-  return `#${task.id} ${box} ${task.title}`;
+  const due = task.due ? ` (hạn ${task.due})` : '';
+  return `#${task.id} ${box} ${task.title}${due}`;
 }
 
 const [, , command, ...args] = process.argv;
 
 if (command === 'add') {
-  const title = parseTitle(args);
+  const words = [...args];
+  let due = null;
+  const at = words.indexOf('--due');
+  if (at !== -1) {
+    due = words[at + 1];
+    if (due === undefined) fail('Thiếu ngày sau --due (dạng YYYY-MM-DD).');
+    if (!isRealDate(due)) fail(`Ngày hạn không hợp lệ: "${due}".`);
+    words.splice(at, 2);
+  }
+  const title = parseTitle(words);
   const store = loadStore();
-  const task = { id: store.nextId, title, done: false };
+  const task = { id: store.nextId, title, done: false, due };
   store.tasks.push(task);
   store.nextId += 1;
   saveStore(store);
