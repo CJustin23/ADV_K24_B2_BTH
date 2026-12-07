@@ -16,7 +16,7 @@ Cột "Bằng chứng" chép lệnh đã chạy (trong dấu backtick) và kết
 | Lần giao việc | Điều thấy | Bằng chứng: lệnh và kết quả | Xử lý |
 |---|---|---|---|
 | 0 | Không thấy chỗ hỏng. Kế hoạch đã bắt trước khi viết mã: dùng `trim()` chặn tên chỉ có khoảng trắng, lưu `todos.json` theo `__dirname`, và lưu `{ nextId, tasks }` ngay từ đầu để số việc không bao giờ bị dùng lại | `node ../starter/kiem_thu/chay.js 0`: `# tests 8`, `# pass 8`, `# fail 0` | Giữ: đúng toàn bộ `HOP_DONG.md`, không cần sửa sau khi chạy test |
-| 1 | ... | ... | ... |
+| 1 | Không thấy chỗ hỏng. Kế hoạch đã bắt trước khi viết mã: dùng lại `parseId` và `parseTitle` (từ chối số sai, thiếu tên, tên chỉ có khoảng trắng) và chỉ sửa trường `title` nên giữ nguyên trạng thái `[x]` | `git diff --stat`: `todo.js (+10/-1)`; `node ../starter/kiem_thu/chay.js 1`: `# tests 12`, `# pass 12`, `# fail 0` | Giữ: qua hết 12/12 test ngay sau lần thực thi đầu tiên |
 | 2 | ... | ... | ... |
 | 3 | ... | ... | ... |
 
@@ -27,6 +27,6 @@ Ghi ngay khi agent báo xong, trước khi sửa gì.
 | Lần | Tệp bị đổi (`git status --short`) | Test ngay sau khi agent xong (`# pass` / `# tests`) | Test sau khi xử lý | Số lượt gửi cho agent | Số lần quay lui |
 |---|---|---|---|---|---|
 | 0 | 1 (`todo.js`) | 8 / 8 | 8 / 8 | 2 | 0 |
-| 1 | ... | ... | ... | ... | ... |
+| 1 | 1 (`todo.js`) | 12 / 12 | 12 / 12 | 1 | 0 |
 | 2 | ... | ... | ... | ... | ... |
 | 3 | ... | ... | ... | ... | ... |
