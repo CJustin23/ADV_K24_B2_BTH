@@ -17,14 +17,36 @@ function fail(message) {
   process.exit(1);
 }
 
+function isValidDate(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 const [, , command, ...args] = process.argv;
 
 if (command === 'add') {
-  const title = args.join(' ').trim();
+  const words = [...args];
+  let due = null;
+  const dueIdx = words.indexOf('--due');
+  if (dueIdx !== -1) {
+    const rawDue = words[dueIdx + 1];
+    if (!rawDue) fail('Thiếu ngày sau --due.');
+    if (!isValidDate(rawDue)) {
+      fail(`Ngày hạn không hợp lệ: ${rawDue}`);
+    }
+    due = rawDue;
+    words.splice(dueIdx, 2);
+  }
+  const title = words.join(' ').trim();
   if (!title) fail('Tên việc không được rỗng.');
   const todos = loadTodos();
   const nextId = todos.length === 0 ? 1 : Math.max(...todos.map(t => t.id)) + 1;
-  const todo = { id: nextId, title, done: false };
+  const todo = { id: nextId, title, done: false, due };
   todos.push(todo);
   saveTodos(todos);
   console.log(`Đã thêm #${todo.id}: ${todo.title}`);
@@ -36,7 +58,8 @@ if (command === 'add') {
     todos.sort((a, b) => a.id - b.id);
     for (const t of todos) {
       const box = t.done ? '[x]' : '[ ]';
-      console.log(`#${t.id} ${box} ${t.title}`);
+      const dueText = t.due ? ` (hạn ${t.due})` : '';
+      console.log(`#${t.id} ${box} ${t.title}${dueText}`);
     }
   }
 } else if (command === 'done') {
@@ -60,5 +83,5 @@ if (command === 'add') {
   saveTodos(todos);
   console.log(`Đã đổi tên #${todo.id}: ${todo.title}`);
 } else {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"');
+  fail('Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>"');
 }
